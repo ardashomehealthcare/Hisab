@@ -1,7 +1,7 @@
 /* ============================================================================
    Hisab — Money-Entry receipt tests (no Google account needed)
 
-   Runs the real <script> out of index.html inside a Node VM and pins down one
+   Runs the real split scripts inside a Node VM and pins down one
    rule: a receipt generated from the **Money Entry** employee payment form is a
    plain payment receipt — it carries ONLY the amount paid. No salary line, no
    duty/leave working, no balance. The Salary Calculator receipt keeps its full
@@ -13,12 +13,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadAppCode } from './test-source.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const CODE = (HTML.match(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g) || [])
-  .map(t => t.replace(/^<script[^>]*>/, '').replace(/<\/script>$/, ''))
-  .pop();
+const CODE = loadAppCode();
 
 /* ------------------------------------------------------------------ DOM stub */
 function makeDom() {
@@ -76,7 +74,7 @@ function boot(device = {}) {
     employees: [], dutyLeave: [], payments: [], receipts: [], expenses: [], ...device
   });
   const ctx = vm.createContext(sandbox);
-  vm.runInContext(CODE, ctx, { filename: 'index.html<script>' });
+  vm.runInContext(CODE, ctx, { filename: 'js/app-scripts' });
   return { $: expr => vm.runInContext(expr, ctx), document, store, ctx };
 }
 

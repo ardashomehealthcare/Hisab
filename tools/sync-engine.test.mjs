@@ -1,7 +1,7 @@
 /* ============================================================================
    Hisab — sync-engine tests (no Google account needed)
 
-   Runs the real <script> out of index.html inside a Node VM against a mock
+   Runs the real split scripts inside a Node VM against a mock
    Google Sheets API, so the behaviour of a push / delete / sign-in pull can be
    checked without touching the real Sheet.
 
@@ -15,12 +15,12 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadAppCode } from './test-source.mjs';
+import { IDBFactory } from 'fake-indexeddb';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const CODE = (HTML.match(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g) || [])
-  .map(t => t.replace(/^<script[^>]*>/, '').replace(/<\/script>$/, ''))
-  .pop();
+const CODE = loadAppCode();
+const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8') + CODE;
 
 const TABS = ['Employees', 'DutyLeave', 'EmployeePayments', 'ClientReceipts', 'Expenses'];
 const HEADERS = {
@@ -202,7 +202,7 @@ function makeDom() {
 }
 
 /* ------------------------------------------------------------------ boot the app */
-function boot({ sheetSpec = {}, headers = {}, device = {}, cleared = false, token = true, failWriteOnce = null } = {}) {
+function boot({ sheetSpec = {}, headers = {}, device = {}, cleared = false, token = true, failWriteOnce = null, indexedDB = undefined } = {}) {
   const book = makeBook(sheetSpec, headers);
   const logs = [];
   const api = makeApi(book, logs, failWriteOnce);
@@ -211,7 +211,7 @@ function boot({ sheetSpec = {}, headers = {}, device = {}, cleared = false, toke
   const sandbox = {
     console, setTimeout, clearTimeout, setInterval, clearInterval,
     Date, Math, JSON, Promise, Map, Set, Number, String, Array, Object, RegExp, Error, isNaN, parseFloat, parseInt,
-    document, localStorage, navigator: { userAgent: 'node-test', share: undefined },
+    document, localStorage, indexedDB, navigator: { userAgent: 'node-test', share: undefined },
     location: { origin: 'https://example.test', pathname: '/index.html', href: 'https://example.test/index.html', search: '' },
     fetch: (url, opts) => String(url).includes('sheets.googleapis.com') ? api(url, opts)
       : Promise.resolve({ ok: false, status: 404, json: async () => ({}) }),
@@ -241,7 +241,7 @@ function boot({ sheetSpec = {}, headers = {}, device = {}, cleared = false, toke
   if (cleared) store['hisabDeviceCleared'] = new Date().toISOString();
 
   const ctx = vm.createContext(sandbox);
-  vm.runInContext(CODE, ctx, { filename: 'index.html<script>' });
+  vm.runInContext(CODE, ctx, { filename: 'js/app-scripts' });
   const $ = (expr) => vm.runInContext(expr, ctx);
   return { ctx, $, book, logs, api, calls: api.calls, sheet: t => sheetOf(book, t), store };
 }
@@ -881,6 +881,47 @@ console.log('\n26. Repeated-name employee rows sync separately, and editing one 
   eq(rows.length, 2, 'editing does not append a third Sheet row');
   eq(rows.find(r => r.id === chosen).wageAmount, '900', 'the selected row is updated in place');
   eq(rows.find(r => r.id !== chosen).wageAmount, '700', 'the other same-name row is unchanged');
+}
+
+console.log('\n27. IndexedDB records still sync using the original Sheet headings');
+{
+  const t = boot({ indexedDB: new IDBFactory(), device: {
+    employees: [{ id: 'IDB1', name: 'Indexed Employee', wageType: 'daily', wageAmount: '700', synced: false }]
+  } });
+  await sleep(80);
+  eq(t.$('storageManager.backend'), 'indexeddb', 'the app opened the migrated IndexedDB');
+  eq(t.$('DB.employees[0].name'), 'Indexed Employee', 'the previous record is present');
+  await t.ctx.syncAll();
+  const row = dataRows(t.sheet('Employees'), 'Employees').find(r => r.id === 'IDB1');
+  ok(!!row && row.name === 'Indexed Employee', 'the record reaches the mock Sheet');
+  eq(t.sheet('Employees').grid[0], HEADERS.Employees, 'the Employees Sheet headings are unchanged');
+  t.$('storageManager.close()');
+}
+
+console.log('\n28. A failed device save prevents automatic writes and a manual push');
+{
+  const t = boot({ token: true });
+  await sleep(50);
+  t.$(`DB.employees.push({id:'UNSAVED',name:'Not yet durable',synced:false});persist();storageManager.flush=async()=>{throw new Error('quota');}`);
+  const start=t.calls.length;
+  await t.ctx.sendRecord('Employees',t.$('DB.employees[0]'));
+  eq(writes(t.calls.slice(start)).length, 0, 'automatic submit made no Sheet writes');
+  eq(t.$('DB.employees[0].synced===true'), false, 'the entry remains unsent on the open device');
+  const result=await t.ctx.syncAll();
+  eq(result, false, 'manual push is refused while device storage cannot save');
+  eq(writes(t.calls.slice(start)).length, 0, 'the Sheet remains untouched');
+}
+
+console.log('\n29. A tab replaced by another tab’s update cannot write to the Sheet');
+{
+  const t = boot({ token: true });
+  await sleep(50);
+  t.$(`DB.employees.push({id:'STALE',name:'Old tab',synced:false});persist();appVersionStale=true;`);
+  const start=t.calls.length;
+  await t.ctx.sendRecord('Employees',t.$('DB.employees[0]'));
+  const result=await t.ctx.syncAll();
+  eq(result,false,'manual push is refused until the tab updates');
+  eq(writes(t.calls.slice(start)).length,0,'neither automatic nor manual sync writes any Sheet row');
 }
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

@@ -11,20 +11,22 @@ server — the rules below run in the browser each time the screen is drawn.
 ```
    Phone / computer                                     Google
 ┌──────────────────────────┐   "Sign in with Google"  ┌──────────────────────┐
-│  index.html + config.js  │ ───────────────────────► │  OAuth (Identity     │
-│  (the whole app, no      │                          │  Services) → token   │
+│  HTML + CSS + JS files   │ ───────────────────────► │  OAuth (Identity     │
+│  (static app, no         │                          │  Services) → token   │
 │   server of its own)     │ ◄─────────────────────── │  valid ~1 hour       │
 │                          │        access token      └──────────────────────┘
-│  localStorage            │                                   │
-│  hisabData_v1  ──────────┼──── Sheets API v4 (Bearer token) ─┘
-│  = the five tables       │     read / write the user's own Sheet
+│  IndexedDB               │                                   │
+│  books + images ─────────┼──── Sheets API v4 (Bearer token) ─┘
+│  (localStorage fallback) │     read / write the user's own Sheet
 └──────────────────────────┘
 ```
 
 * **No backend, no Apps Script.** The app is static files; Google is called directly from
   the browser with the signed-in user's token.
-* **On-device first.** Every submit is written to `localStorage` immediately, so the app
-  works offline and on `file://`; the Sheet is an extra copy, not the source of truth for input.
+* **On-device first.** Submits are queued to IndexedDB and the banner shows saving, saved or
+  an error. On unsupported browsers that have not migrated, localStorage is the fallback.
+  After the service worker installs, the shell can reopen offline on HTTPS/localhost; `file://`
+  can still work for local data where the browser permits, without a service worker or sign-in.
 * **The Sheet id is the only wiring.** `config.js` holds the OAuth Client ID and the Sheet ID.
 
 ---
@@ -261,7 +263,7 @@ follows the hours instead of being rounded up to a whole day:
 * **Payment screenshot** — the form has its own *Payment screenshot (optional)* picker, and the
   receipt preview offers the same field for every mode (**Cash included**). The image is
   downscaled to ~800 px JPEG so it stays small on the phone, prints on the receipt under the
-  table, and is saved on the device against the payment id (`hisabPayImages_v1`) — so a re-print
+  table, and is saved on the device against the payment id (IndexedDB `images` store; `hisabPayImages_v1` on legacy fallback) — so a re-print
   from All Records still carries it. **✕ Remove screenshot** takes it off again.
   Submit keeps the previewed number; a payment saved without a preview takes the next free
   number. The paid row reads *Advance paid* / *Bonus paid* for a non-salary type. Every saved
@@ -388,7 +390,7 @@ the Sheet.
 
 The Google Sheet tab shows **“signed in as …”**, and signing in with a *different* account on a
 device that already holds books says so: one browser has **one** copy of the books
-(`hisabData_v1`), shared by whoever signs in there — the saved data is not split per account.
+(IndexedDB books, or `hisabData_v1` in legacy fallback), shared by whoever signs in there — the saved data is not split per account.
 
 ### 🛡 Writing (push) — read first, then write only what differs
 **🔄 Push app data to Sheet** does three things in this order:
@@ -460,9 +462,9 @@ enabled → enable it). 🩺 *Check my Google setup* prints the origin Google ne
 use and where it came from, and the last error.
 
 ### 12.0 How this is tested (no Google account needed)
-`node tools/sync-engine.test.mjs` extracts the `<script>` out of `index.html`, runs it in a Node VM
+`node tools/sync-engine.test.mjs` runs the split app scripts in a Node VM
 with a stubbed DOM/localStorage, and talks to an **in-memory mock of the Sheets API** that logs
-every request. **141 assertions** cover: a push from a device holding fewer rows deletes nothing; the
+every request. **151 assertions** cover: a push from a device holding fewer rows deletes nothing; the
 10 rows another phone added meanwhile survive; deleting one entry removes exactly its own row;
 a cleared device's push writes nothing at all; a Sheet that comes back empty keeps the device's
 rows and puts them back; one `sendRecord` appends one row and adds the `updatedAt` column; the
@@ -474,7 +476,7 @@ all back**; one row deleted on the other phone still leaves this phone; repeated
 create separate local and Sheet rows; name-based screens use the newest active assignment; pencil
 edits update only the selected row; end-duty and reactivation affect only the targeted assignment;
 legacy client-end rows remain reactivatable; and every button on the page calls a function that
-exists. Run the same suite against `git show HEAD:index.html` and scenario 1 fails with **5 ×
+exists. An older implementation failed scenario 1 with **5 ×
 `values:clear`** — that is the "whole Sheet went empty" bug this
 engine replaced.
 
@@ -488,7 +490,7 @@ calendar rule; the calculator, the invoice duty block and the saved receipt all 
 numbers; and the seven new `ClientReceipts` columns are optional, so an older Sheet is upgraded
 on the next write instead of being reported as an old arrangement.
 
-`node tools/stamp-image.test.mjs` runs the real render code out of `index.html` against a stub
+`node tools/stamp-image.test.mjs` runs the real render code out of the split app scripts against a stub
 DOM and pins down the stamp fix with 39 assertions: the stamp is drawn onto the canvas **once**,
 at its own on-screen place (both axes checked against the bounding boxes), with the −12° rotation
 and the 0.92 opacity; the context transform html2canvas leaves behind is reset first (without that
@@ -499,7 +501,7 @@ with no stamp is untouched; a stamp that will not load never breaks the image; a
 go through the painting render. It fails loudly (not silently) if that code is ever removed.
 
 `node tools/whatsapp-share.test.mjs` does the same for the 📲 WhatsApp button: it runs the real
-share code from `index.html` against a **mock share sheet**, and its 31 assertions pin down that a
+share code from the split app scripts against a **mock share sheet**, and its 31 assertions pin down that a
 phone with file sharing opens the share sheet with the invoice image **attached** and the message
 as its caption (nothing sent until Send, image copy still saved), that closing the sheet sends and
 opens nothing, that a refused share falls back to the `wa.me` chat link, that desktop keeps the old
@@ -525,7 +527,7 @@ writes a dated note (`hisabDeviceCleared`) that stays until you say otherwise:
   cleared device does not read it until **⬇ Load data FROM Sheet**.
 
 The device-only wipe removes everything Hisab keeps on the device: the five tables
-(`hisabData_v1`), the receipt images (`hisabPayImages_v1`), the remembered WhatsApp numbers
+(IndexedDB, or `hisabData_v1` in fallback), the receipt images (IndexedDB or `hisabPayImages_v1` in fallback), the remembered WhatsApp numbers
 (`hisabWaNum:*`), the "bundled data already loaded" mark, and any dated copies of the books an
 earlier build kept (`hisabSafetyCopy_v1` — no longer made). Settings — the Google account, the
 Client ID / Sheet ID, which Sheet this device belongs to — are left alone, because they are not
@@ -569,7 +571,7 @@ held only those rows).
    under a new id are sent twice — use it only when the Sheet is empty.)
 5. **Type it back, as a last resort.** The rows that survived in a tab, the invoices and receipts
    printed or sent on WhatsApp (§9/§10), and the payment screenshots on the device
-   (`hisabPayImages_v1`) are all still there to copy from.
+   (on the device in IndexedDB) are all still there to copy from.
 
 The app never throws a row away by itself any more, and **🔄 Push app data to Sheet** never removes
 a row you did not delete yourself — so it is always safe to try the next step when the previous
@@ -630,25 +632,54 @@ tables.
 
 ## 14. What is stored in the browser
 
-| Key | Holds |
+The authoritative IndexedDB database is `hisabLocalData`. Its `state` store has
+one record containing the five books, pending deletion IDs and a revision; its
+`images` store keeps screenshots individually by payment ID. The revision prevents
+an older tab from silently replacing a newer snapshot. Books, pending deletions and
+image changes queued in one turn commit in the same transaction. The app shows
+saving/saved/failure, keeps failed changes in memory for retry, and checks storage
+before sending changes to the Sheet.
+
+On first start, the old `hisabData_v1`, `hisabPayImages_v1` and
+`hisabPendingDeletes_v1` are copied in one transaction. Only after it succeeds is
+`hisabStorageBackend_v1=indexeddb` set and the old keys removed. A failed or
+unreadable migration leaves the old copy intact. A marked device never falls back
+to stale localStorage if IndexedDB is unavailable. If an older tab writes legacy
+keys after migration, startup or the active tab reports a conflict instead of
+ignoring it. Unsupported browsers that have never migrated use the old keys as a
+limited fallback. Close older tabs before updating.
+
+| localStorage key | Holds |
 |---|---|
-| `hisabData_v1` | the five tables |
-| `hisabGoogleAuth_v1` | access token + expiry |
-| `hisabClientId` | Client ID typed on this device (overrides `config.js`) |
-| `hisabSheetId` | Sheet ID typed on this device (overrides `config.js`) |
-| `hisabSyncedSheetId` | which Sheet this device last synced with |
-| `hisabPendingDeletes_v1` | ids deleted here whose Sheet row still has to be removed (§12) |
-| `hisabAccountEmail` | the Google account last signed in on this device (shown on the Google Sheet tab) |
-| `hisabWaNum:<name>` | the WhatsApp number typed for a person without a saved one |
-| `hisabIncludedDataAuto` | the shipped data has been auto-loaded once |
-| `hisabDeviceCleared` | the day this device was cleared — while set, the automatic pull from the Sheet stays off (§12.1) |
-| `hisabPayImages_v1` | payment screenshots attached to receipts (UPI / bank proof, or a photo of a cash payment) |
+| `hisabStorageBackend_v1` | Marks a successfully migrated IndexedDB device |
+| `hisabData_v1`, `hisabPayImages_v1`, `hisabPendingDeletes_v1` | Legacy/fallback books, screenshots and pending deletions |
+| `hisabGoogleAuth_v1` | Google access token + expiry |
+| `hisabClientId`, `hisabSheetId` | Device overrides for config.js |
+| `hisabSyncedSheetId`, `hisabAccountEmail` | Last Sheet and signed-in account |
+| `hisabWaNum:<name>` | Remembered WhatsApp number |
+| `hisabIncludedDataAuto`, `hisabDeviceCleared` | Shipped-data and cleared-device flags |
+| `hisabTheme_v1` | Light/dark preference |
+
+The Sheet and the JSON backup contain the five tables, **not screenshots**. Keep
+separate copies of important payment images. Storage is subject to browser quota and
+possible eviction; clearing site data removes the device copy. A backup is essential.
+
+### 14.1 Offline shell
+
+`sw.js` installs a versioned, complete cache of the local HTML, split CSS/JS, config,
+logo, manifest and icons. It is registered only on HTTPS/localhost. Navigation and
+local app assets use the active shell; normal `config.js` loading tries the network
+first and falls back to its cached copy. Explicit no-store config rechecks, the
+shipped data file, Google OAuth, Sheets and other network requests bypass the cache.
+Google sign-in and Sheet sync need a connection; the external invoice-image library
+may also need one. A new worker waits, and the app asks before activating/reloading
+it. Update `APP_BUILD`, cache name and asset URL versions together on release.
 
 ---
 
 ## 15. Startup sequence
 
-1. Read settings from `config.js` (and any device overrides), load the tables from `localStorage`.
+1. Read `config.js`, open/migrate IndexedDB (or use the safe localStorage fallback), and load the five tables and pending deletions before enabling the app.
 1b. `repairShiftedRecords()` — records that were read while a Sheet's columns were out of step are
    put back in their right columns (§13) and marked unsent, so the wrong values can never be
    pushed back out.
@@ -663,10 +694,10 @@ tables.
 
 ### 15.1 Which copy of the app a phone is running (`APP_BUILD`)
 
-`APP_BUILD` (top of the script, `index.html`) is bumped with every release that changes the app.
+`APP_BUILD` (in `js/core.js`) is bumped with every release that changes the app.
 The **Google Sheet** tab shows it under the push hint, and the 🩺 setup check prints it, so the two
 partner phones can be compared: a phone showing an **older** version is still serving a cached
-`index.html` and must reload (or be closed and reopened) **before** it presses anything that
+app shell and must apply the waiting update (or reload) **before** it presses anything that
 writes — an old copy still writes the heading/row mismatch of §13 back into the Sheet, **and its
 push clears the five tabs before writing** (the behaviour that emptied the Sheet for everybody;
 this version never clears a tab and refuses to write anything to a tab it read as empty). A phone

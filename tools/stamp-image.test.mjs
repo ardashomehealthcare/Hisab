@@ -7,7 +7,7 @@
    it, the browser paints NOTHING. That is how the stamp disappeared from every
    saved / WhatsApp image while the print / PDF copy still showed it.
 
-   These tests run the real render code out of index.html against a stub DOM and
+   These tests run the real render code out of the split app scripts against a stub DOM and
    pin the fix down: the stamp is painted by hand onto the finished canvas, at the
    screen position, angle and opacity — and the serialized copy carries no layout
    properties, only resolved paint values.
@@ -18,14 +18,15 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadAppCode } from './test-source.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const HTML = loadAppCode();
 
 function slice(startMarker, endMarker, what) {
   const a = HTML.indexOf(startMarker);
   const b = HTML.indexOf(endMarker, a);
-  if (a < 0 || b < 0 || b <= a) throw new Error('index.html no longer contains ' + what);
+  if (a < 0 || b < 0 || b <= a) throw new Error('App scripts no longer contain ' + what);
   return HTML.slice(a, b);
 }
 const RENDER_CODE = slice('/* ============== RENDER INVOICE / RECEIPT TO AN IMAGE', '/* Download a blob as a file', 'the render + stamp-painting code');

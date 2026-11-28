@@ -34,8 +34,9 @@
    whenever the settings look wrong (and "Re-read config.js" on
    the Google Sheet tab does it on demand), then adopts the
    server values. After editing this file, bump the ?v= number
-   on the config.js <script> tag in index.html so every device
-   has to fetch the new copy.
+   on the config.js <script> tag in index.html and the matching
+   sw.js shell entry; bump the shell cache version too, so every
+   device fetches the new copy.
    ============================================================ */
 
 window.HISAB_SPREADSHEET_ID = '1VV5TZyNEpBHS6gnaBU7XujuBdtzBEQwqofMmHzmKFAY';

@@ -130,7 +130,7 @@ asks for them and they trigger Google's verification process.
    window.HISAB_GOOGLE_CLIENT_ID = '…new id….apps.googleusercontent.com';
    ```
 
-   Then bump the version on the `<script src="config.js?v=3">` line in `index.html`
+   Then bump the version on the `<script src="config.js?v=3">` line in `index.html` and the matching `config.js` entry and cache version in `sw.js`
    so every phone is forced to fetch the new file.
 
 ---

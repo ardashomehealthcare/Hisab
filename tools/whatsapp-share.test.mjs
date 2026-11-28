@@ -1,7 +1,7 @@
 /* ============================================================================
    Hisab — "📲 Send on WhatsApp" tests (no phone, no WhatsApp needed)
 
-   Runs the REAL WhatsApp-share code out of index.html in a Node VM against a
+   Runs the REAL WhatsApp-share code out of the split app scripts in a Node VM against a
    mock DOM / share sheet, so the two ways of sending an invoice / receipt can be
    checked without a device:
 
@@ -20,16 +20,17 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadAppCode } from './test-source.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const HTML = loadAppCode();
 
-/* The real code, sliced out of index.html, so the tests break loudly if the
+/* The real code, sliced out of the split app scripts, so the tests break loudly if the
    markers ever disappear instead of silently testing nothing. */
 function slice(startMarker, endMarker, what) {
   const a = HTML.indexOf(startMarker);
   const b = HTML.indexOf(endMarker, a);
-  if (a < 0 || b < 0 || b <= a) throw new Error('index.html no longer contains ' + what);
+  if (a < 0 || b < 0 || b <= a) throw new Error('App scripts no longer contain ' + what);
   return HTML.slice(a, b);
 }
 const WA_CODE = slice('/* Clean a phone number for WhatsApp', '/* Remember the number typed', 'the wa.me helpers');
