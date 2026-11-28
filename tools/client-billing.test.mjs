@@ -1,7 +1,7 @@
 /* ============================================================================
    Hisab — client 24-hour billing tests (no Google account needed)
 
-   Runs the real <script> out of index.html inside a Node VM and checks that a
+   Runs the real split scripts inside a Node VM and checks that a
    client on a 24-hour duty is billed by its HOURS, exactly like the employee
    salary (days = hours ÷ 24), and that the client invoice gets the same duty
    block the salary receipt has.
@@ -12,12 +12,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadAppCode } from './test-source.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const CODE = (HTML.match(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g) || [])
-  .map(t => t.replace(/^<script[^>]*>/, '').replace(/<\/script>$/, ''))
-  .pop();
+const CODE = loadAppCode();
 
 /* ------------------------------------------------------------------ DOM stub */
 function makeDom() {
@@ -73,7 +71,7 @@ function boot(device) {
   sandbox.globalThis = sandbox;
   store['hisabData_v1'] = JSON.stringify({ employees: [], dutyLeave: [], payments: [], receipts: [], expenses: [], ...device });
   const ctx = vm.createContext(sandbox);
-  vm.runInContext(CODE, ctx, { filename: 'index.html<script>' });
+  vm.runInContext(CODE, ctx, { filename: 'js/app-scripts' });
   return { $: expr => vm.runInContext(expr, ctx), document, store };
 }
 

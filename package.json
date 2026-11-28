@@ -1,0 +1,12 @@
+{
+  "name": "hisab",
+  "private": true,
+  "scripts": {
+    "test": "node --test tools/*.test.mjs",
+    "test:browser": "node tools/browser-smoke.mjs"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.8",
+    "playwright-core": "^1.65.1"
+  }
+}
