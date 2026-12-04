@@ -1,6 +1,6 @@
 /* Hisab offline shell. Bump CACHE_NAME and the asset versions on each release.
    User records and Google/API responses never enter this cache. */
-const CACHE_NAME='hisab-shell-20261128-4';
+const CACHE_NAME='hisab-shell-20261204-1';
 const CACHE_PREFIX='hisab-shell-';
 const SCOPE=new URL(self.registration.scope);
 const asset=path=>new URL(path,SCOPE).href;
@@ -9,12 +9,12 @@ const CONFIG=asset('config.js?v=6');
 const SHELL=[
   'index.html','config.js?v=6','manifest.webmanifest','logo.png',
   'icons/apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png',
-  'css/app.css?v=20261128-4',
-  'js/storage.js?v=20261128-4','js/core.js?v=20261128-4',
-  'js/sheets.js?v=20261128-4','js/employees.js?v=20261128-4',
-  'js/money.js?v=20261128-4','js/salary.js?v=20261128-4',
-  'js/billing.js?v=20261128-4','js/records.js?v=20261128-4',
-  'js/init.js?v=20261128-4'
+  'css/app.css?v=20261204-1',
+  'js/storage.js?v=20261204-1','js/core.js?v=20261204-1',
+  'js/sheets.js?v=20261204-1','js/employees.js?v=20261204-1',
+  'js/money.js?v=20261204-1','js/salary.js?v=20261204-1',
+  'js/billing.js?v=20261204-1','js/records.js?v=20261204-1',
+  'js/init.js?v=20261204-1'
 ].map(asset);
 const SHELL_PATHS=new Set(SHELL.map(u=>new URL(u).pathname));
 

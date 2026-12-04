@@ -675,6 +675,17 @@ Google sign-in and Sheet sync need a connection; the external invoice-image libr
 may also need one. A new worker waits, and the app asks before activating/reloading
 it. Update `APP_BUILD`, cache name and asset URL versions together on release.
 
+**All three must move in the same commit as the change.** The shell cache name and the
+`?v=` tags in `index.html` must be the *same* tag (`hisab-shell-20261204-1` ↔ `?v=20261204-1`).
+If a change ships without them (PR #51 added the *All Time Total* card but left the
+release at `20261128-4`), nothing visible happens on a phone that already has the old
+shell: the browser requests exactly the URLs the **already-active** worker owns
+(`index.html`, `js/records.js?v=20261128-4` — the card is in the HTML, the numbers are
+in `records.js`), and the cache-first handler answers from the old cache. `/Hisab/`
+always resolves to `index.html`, whose query string the worker ignores, so even
+`?v=…` on the page URL does not help. `tools/service-worker.test.mjs` now fails if the
+cache name, the asset tags and `index.html` ever disagree.
+
 ---
 
 ## 15. Startup sequence
