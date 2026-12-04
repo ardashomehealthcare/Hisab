@@ -163,6 +163,15 @@ function renderDash(){
   document.getElementById('dOut').textContent=fmt(out+exp);
   const pr=document.getElementById('dPr');pr.textContent=fmt(profit);pr.className='val '+(profit>=0?'pos':'neg');
   const sh=document.getElementById('dSh');sh.textContent=fmt(profit/2);sh.className='val '+(profit>=0?'pos':'neg');
+  // All Time Total — MIX (both partners together, not 50-50 separated) — App only, no Sheet change
+  const allInn=DB.receipts.reduce((s,r)=>s+Number(r.amount||0),0);
+  const allOutPay=DB.payments.reduce((s,r)=>s+Number(r.amount||0),0);
+  const allExpTot=DB.expenses.reduce((s,r)=>s+Number(r.amount||0),0);
+  const allOutAll=allOutPay+allExpTot;
+  const allProfitMix=allInn-allOutAll;
+  const elInAll=document.getElementById('dInAll');if(elInAll)elInAll.textContent=fmt(allInn);
+  const elOutAll=document.getElementById('dOutAll');if(elOutAll)elOutAll.textContent=fmt(allOutAll);
+  const elPrAll=document.getElementById('dPrAll');if(elPrAll){elPrAll.textContent=fmt(allProfitMix);elPrAll.className='val '+(allProfitMix>=0?'pos':'neg');}
   const rows=[];
   DB.receipts.forEach(r=>rows.push({d:r.date||r.savedAt,type:'<span class="badge green">IN</span>',det:'Client: '+esc(r.client||'—')+(r.empName?' ('+esc(r.empName)+')':''),amt:r.amount,cls:'pos'}));
   DB.payments.forEach(r=>rows.push({d:r.date||r.savedAt,type:'<span class="badge red">OUT</span>',det:'Paid '+esc(r.empName||'—')+(r.payType?' • '+esc(r.payType):''),amt:r.amount,cls:'neg'}));
