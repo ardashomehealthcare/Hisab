@@ -19,7 +19,7 @@ const server=http.createServer(async(req,res)=>{
     const file=path.resolve(root,relative);
     if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
     const body=relative==='sw.js'&&updated
-      ?baseWorker.replace('hisab-shell-20261128-4','hisab-shell-test-update')
+      ?baseWorker.replace('hisab-shell-20261204-1','hisab-shell-test-update')
       :await fs.readFile(file);
     res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(body);
   }catch(e){res.writeHead(404);res.end();}
