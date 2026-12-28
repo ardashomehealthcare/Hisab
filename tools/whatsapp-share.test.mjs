@@ -75,7 +75,7 @@ function boot({ canShareFiles = true, shareResult = 'ok', phone = '' } = {}) {
   return { calls, ctx, $: expr => vm.runInContext(expr, ctx) };
 }
 
-const INV_TEXT = '🧾 Invoice INV-0007 — Ardas Caretaker Manager\nClient: Sharma ji\nAmount received: ₹25,000';
+const INV_TEXT = '🧾 Invoice INV-0007 — Ardas Home Health Care\nClient: Sharma ji\nAmount received: ₹25,000';
 
 /* ------------------------------------------------------ 1. phone, share sheet */
 console.log('\n1. A phone that can share files → image attached with the message as caption');
@@ -150,7 +150,7 @@ console.log('\n5. No number saved → the app still asks, and a skipped number l
 console.log('\n6. The caption never carries the “number not saved” note on the share sheet');
 {
   const t = boot({ canShareFiles: true, shareResult: 'ok' });
-  await t.$(`sendNodeOnWhatsApp('payInvoicePrintArea','🧾 Salary receipt PAY-0003 — Ardas Caretaker Manager','','Salary-receipt-PAY-0003.png','Ramesh')`);
+  await t.$(`sendNodeOnWhatsApp('payInvoicePrintArea','🧾 Salary receipt PAY-0003 — Ardas Home Health Care','','Salary-receipt-PAY-0003.png','Ramesh')`);
   eq(t.calls.shares.length, 1, 'the salary receipt goes through the share sheet too');
   ok(!t.calls.shares[0].text.includes('Number not saved'), 'the client never reads an internal note');
 }

@@ -491,7 +491,7 @@ async function shareInvoiceWhatsApp(){
       if(emp&&emp.clientPhone)phone=emp.clientPhone;
     }
   }
-  const text='🧾 Invoice '+no+' — Ardas Caretaker Manager\n'
+  const text='🧾 Invoice '+no+' — Ardas Home Health Care\n'
     +'Client: '+client+'\nDate: '+date+'\n'
     +'Amount received: '+amt+(mode&&mode!=='—'?' ('+mode+')':'')+'\n\n'
     +'Invoice image attached. Thank you! 🙏';
