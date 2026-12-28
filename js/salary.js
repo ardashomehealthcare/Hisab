@@ -829,7 +829,7 @@ async function sharePayInvoiceWhatsApp(){
   const paid=document.getElementById('piPaid').textContent;
   const mode=document.getElementById('piModeTxt').textContent;
   const kind=(payInvData.payType&&!/salary/i.test(String(payInvData.payType)))?(payInvData.payType+' receipt '):'Salary receipt ';
-  const text='🧾 '+kind+payInvData.no+' — Ardas Caretaker Manager\n'
+  const text='🧾 '+kind+payInvData.no+' — Ardas Home Health Care\n'
     +'Employee: '+payInvData.name+'\nPeriod: '+payInvData.period+'\n'
     +payInvPaidLabel()+': '+paid+(mode&&mode!=='—'?' ('+mode+')':'')+'\n\n'
     +'Receipt image attached. Thank you! 🙏';

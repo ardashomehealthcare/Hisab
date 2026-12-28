@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#2563eb">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Ardas Caretaker Manager helps manage caretaker employees, leave, salary, invoices, receipts, and Google Sheets sync.">
-<title>Ardas Caretaker Manager</title>
+<meta name="description" content="Ardas Home Health Care helps manage caretaker employees, leave, salary, invoices, receipts, and Google Sheets sync.">
+<title>Ardas Home Health Care</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/app.css?v=20261204-1">
+<link rel="stylesheet" href="css/app.css?v=20261228-1">
 <script>/* paint the saved theme before the first frame (no white flash in dark mode) */
 try{var _t=localStorage.getItem('hisabTheme_v1');
   if(!_t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)_t='dark';
@@ -48,9 +48,9 @@ window.addEventListener('appinstalled',function(){window._hisabInstallPrompt=nul
 <div id="appShell" inert>
 <header>
   <button class="brand" type="button" onclick="goHome()" title="Back to the main page (Dashboard)" aria-label="Back to the main page">
-    <img class="logo" src="logo.png" alt="Ardas Caretaker Manager logo">
+    <img class="logo" src="logo.png" alt="Ardas Home Health Care logo">
     <div class="titleWrap">
-      <h1>Ardas Caretaker Manager</h1>
+      <h1>Ardas Home Health Care</h1>
       <div class="sub">Caretaker payroll, leave &amp; billing</div>
     </div>
   </button>
@@ -267,7 +267,7 @@ window.addEventListener('appinstalled',function(){window._hisabInstallPrompt=nul
           <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="1.6"/>
           <path id="stampTop" d="M 26,100 A 74,74 0 0 1 174,100" fill="none"/>
           <path id="stampBot" d="M 26,100 A 74,74 0 0 0 174,100" fill="none"/>
-          <text class="stampArc"><textPath href="#stampTop" startOffset="50%" text-anchor="middle">★ ARDAAS HOME HEALTH CARE ★</textPath></text>
+          <text class="stampArc"><textPath href="#stampTop" startOffset="50%" text-anchor="middle">★ ARDAS HOME HEALTH CARE ★</textPath></text>
           <text class="stampArc"><textPath href="#stampBot" startOffset="50%" text-anchor="middle">★ CARETAKER SERVICES ★</textPath></text>
           <text class="stampRcvd" x="100" y="92" text-anchor="middle">RECEIVED</text>
           <text class="stampDate" id="invStampDate" x="100" y="120" text-anchor="middle"></text>
@@ -407,7 +407,7 @@ window.addEventListener('appinstalled',function(){window._hisabInstallPrompt=nul
           <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="1.6"/>
           <path id="stampTop2" d="M 26,100 A 74,74 0 0 1 174,100" fill="none"/>
           <path id="stampBot2" d="M 26,100 A 74,74 0 0 0 174,100" fill="none"/>
-          <text class="stampArc"><textPath href="#stampTop2" startOffset="50%" text-anchor="middle">★ ARDAAS HOME HEALTH CARE ★</textPath></text>
+          <text class="stampArc"><textPath href="#stampTop2" startOffset="50%" text-anchor="middle">★ ARDAS HOME HEALTH CARE ★</textPath></text>
           <text class="stampArc"><textPath href="#stampBot2" startOffset="50%" text-anchor="middle">★ CARETAKER SERVICES ★</textPath></text>
           <text class="stampPaid" x="100" y="92" text-anchor="middle">PAID</text>
           <text class="stampDate" id="piStampDate" x="100" y="120" text-anchor="middle"></text>
@@ -623,14 +623,14 @@ window.addEventListener('appinstalled',function(){window._hisabInstallPrompt=nul
 <script src="https://apis.google.com/js/api.js" async defer onerror="window._apiFailed=true"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer onerror="window._h2cFailed=true"></script>
 <script src="config.js?v=6"></script>
-<script src="js/storage.js?v=20261204-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/core.js?v=20261204-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/sheets.js?v=20261204-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/employees.js?v=20261204-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/money.js?v=20261204-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/salary.js?v=20261204-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/billing.js?v=20261204-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/records.js?v=20261204-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/init.js?v=20261204-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/storage.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/core.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/sheets.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/employees.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/money.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/salary.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/billing.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/records.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/init.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
 </body>
 </html>

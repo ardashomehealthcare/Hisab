@@ -1,6 +1,6 @@
 {
-  "name": "Ardas Caretaker Manager",
-  "short_name": "ardas manager", 
+  "name": "Ardas Home Health Care",
+  "short_name": "Ardas Home Health Care",
   "description": "Caretaker services manager for employees, leave tracking, salary calculation, invoices, receipts, and Google Sheets sync.",
   "lang": "en",
   "start_url": "./",
