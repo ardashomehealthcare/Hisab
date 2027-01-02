@@ -13,7 +13,7 @@ let BACKUP_SPREADSHEET_ID=String(window.HISAB_BACKUP_SPREADSHEET_ID||'').trim();
    app itself (it is shown on the Google Sheet tab and in the 🩺 setup check), so two
    phones can be compared: a phone showing an older version is still serving a cached
    copy of index.html and has to reload before it presses anything that writes. */
-const APP_BUILD='2026-12-28 build 1 (Brand name: Ardas Home Health Care)';
+const APP_BUILD='2027-01-02 build 1 (Year-wise All Time Total)';
 const KEY='hisabData_v1';
 let DB=load();
 function load(){

@@ -340,6 +340,7 @@
   }
   td{padding:10px 12px; border-top:1px solid var(--line);}
   tr:hover td{background:var(--brand-soft);}
+  #allTimeYearTable tfoot td{background:var(--soft); border-top:2px solid var(--line); font-weight:700;}
   .del{border-radius:8px; padding:3px 6px; transition:background .15s ease;}
   .del:hover{background:#fee2e2;}
   /* ---------- result cards ---------- */

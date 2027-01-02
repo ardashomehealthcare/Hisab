@@ -154,6 +154,49 @@ function renderRecords(){
   document.querySelector('#recExpenses tbody').innerHTML=DB.expenses.filter(okM).slice().reverse().map(r=>
     `<tr><td>${esc(r.date)}</td><td>${esc(r.item)}</td><td class="right money">${r.amount?fmt(r.amount):''}</td><td><button class="del" onclick="delRec('expenses','${r.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--muted);">Nothing here.</td></tr>';
 }
+function yearOfRecord(r){
+  const raw=String((r&&r.date)||'').trim();
+  const m=raw.match(/^(\d{4})(?:[-/T]|$)/);
+  if(m)return m[1];
+  if(raw&&typeof timestampMillis==='function'){
+    const ms=timestampMillis(raw);
+    if(ms)return String(new Date(ms).getFullYear());
+  }
+  const saved=String((r&&r.savedAt)||'').trim();
+  const sm=saved.match(/^(\d{4})(?:[-/T]|$)/);
+  if(sm)return sm[1];
+  if(saved&&typeof timestampMillis==='function'){
+    const ms=timestampMillis(saved);
+    if(ms)return String(new Date(ms).getFullYear());
+  }
+  return 'Undated';
+}
+function allTimeByYear(){
+  const map=new Map();
+  const bucket=y=>{
+    if(!map.has(y))map.set(y,{year:y,inn:0,out:0,exp:0});
+    return map.get(y);
+  };
+  DB.receipts.forEach(r=>{bucket(yearOfRecord(r)).inn+=Number(r.amount||0);});
+  DB.payments.forEach(r=>{bucket(yearOfRecord(r)).out+=Number(r.amount||0);});
+  DB.expenses.forEach(r=>{bucket(yearOfRecord(r)).exp+=Number(r.amount||0);});
+  const years=[...map.values()].map(b=>{
+    const paidOut=b.out+b.exp;
+    return {...b,paidOut,profit:b.inn-paidOut};
+  }).sort((a,b)=>{
+    if(a.year==='Undated')return 1;
+    if(b.year==='Undated')return -1;
+    return b.year.localeCompare(a.year);
+  });
+  const totals=years.reduce((t,y)=>({
+    inn:t.inn+y.inn,
+    out:t.out+y.out,
+    exp:t.exp+y.exp,
+    paidOut:t.paidOut+y.paidOut,
+    profit:t.profit+y.profit
+  }),{inn:0,out:0,exp:0,paidOut:0,profit:0});
+  return {years,totals};
+}
 function renderDash(){
   const ym=todayStr().slice(0,7);
   const {inn,out,exp,profit}=plForMonth(ym);
@@ -163,15 +206,23 @@ function renderDash(){
   document.getElementById('dOut').textContent=fmt(out+exp);
   const pr=document.getElementById('dPr');pr.textContent=fmt(profit);pr.className='val '+(profit>=0?'pos':'neg');
   const sh=document.getElementById('dSh');sh.textContent=fmt(profit/2);sh.className='val '+(profit>=0?'pos':'neg');
-  // All Time Total — MIX (both partners together, not 50-50 separated) — App only, no Sheet change
-  const allInn=DB.receipts.reduce((s,r)=>s+Number(r.amount||0),0);
-  const allOutPay=DB.payments.reduce((s,r)=>s+Number(r.amount||0),0);
-  const allExpTot=DB.expenses.reduce((s,r)=>s+Number(r.amount||0),0);
-  const allOutAll=allOutPay+allExpTot;
-  const allProfitMix=allInn-allOutAll;
-  const elInAll=document.getElementById('dInAll');if(elInAll)elInAll.textContent=fmt(allInn);
-  const elOutAll=document.getElementById('dOutAll');if(elOutAll)elOutAll.textContent=fmt(allOutAll);
-  const elPrAll=document.getElementById('dPrAll');if(elPrAll){elPrAll.textContent=fmt(allProfitMix);elPrAll.className='val '+(allProfitMix>=0?'pos':'neg');}
+  // All Time Total — calendar year-wise MIX (both partners together, not 50-50 separated) — App only, no Sheet change
+  const {years:allYears,totals:allTotals}=allTimeByYear();
+  const elInAll=document.getElementById('dInAll');if(elInAll)elInAll.textContent=fmt(allTotals.inn);
+  const elOutAll=document.getElementById('dOutAll');if(elOutAll)elOutAll.textContent=fmt(allTotals.paidOut);
+  const elPrAll=document.getElementById('dPrAll');if(elPrAll){elPrAll.textContent=fmt(allTotals.profit);elPrAll.className='val '+(allTotals.profit>=0?'pos':'neg');}
+  const yrTb=document.querySelector('#allTimeYearTable tbody');
+  if(yrTb){
+    yrTb.innerHTML=allYears.length
+      ?allYears.map(y=>`<tr><td><b>${esc(y.year)}</b></td><td class="right money pos">${fmt(y.inn)}</td><td class="right money neg">${fmt(y.paidOut)}</td><td class="right money ${y.profit>=0?'pos':'neg'}">${fmt(y.profit)}</td></tr>`).join('')
+      :'<tr><td colspan="4" style="color:var(--muted);">No money entries yet.</td></tr>';
+  }
+  const yrFoot=document.querySelector('#allTimeYearTable tfoot');
+  if(yrFoot){
+    yrFoot.innerHTML=allYears.length
+      ?`<tr><td><b>All Years Total</b></td><td class="right money pos"><b>${fmt(allTotals.inn)}</b></td><td class="right money neg"><b>${fmt(allTotals.paidOut)}</b></td><td class="right money ${allTotals.profit>=0?'pos':'neg'}"><b>${fmt(allTotals.profit)}</b></td></tr>`
+      :'';
+  }
   const rows=[];
   DB.receipts.forEach(r=>rows.push({d:r.date||r.savedAt,type:'<span class="badge green">IN</span>',det:'Client: '+esc(r.client||'—')+(r.empName?' ('+esc(r.empName)+')':''),amt:r.amount,cls:'pos'}));
   DB.payments.forEach(r=>rows.push({d:r.date||r.savedAt,type:'<span class="badge red">OUT</span>',det:'Paid '+esc(r.empName||'—')+(r.payType?' • '+esc(r.payType):''),amt:r.amount,cls:'neg'}));
