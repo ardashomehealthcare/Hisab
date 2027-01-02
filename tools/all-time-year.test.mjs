@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import vm from 'node:vm';
 import { loadAppCode } from './test-source.mjs';
 
@@ -137,7 +138,7 @@ test('allTimeByYear groups receipts, payments and expenses by calendar year newe
   assert.equal(result.years.reduce((s, y) => s + y.profit, 0), result.totals.profit);
 });
 
-test('renderDash fills summary stats, year rows and All Years Total footer', () => {
+test('renderDash populates All Time year dropdown and switches totals and labels by selected year', () => {
   const { ctx, getEl } = makeContext({
     receipts: [
       { id: 'r1', date: '2025-12-31', amount: 12000, client: 'A' },
@@ -153,29 +154,54 @@ test('renderDash fills summary stats, year rows and All Years Total footer', () 
 
   vm.runInContext('renderDash()', ctx);
 
+  const sel = getEl('#allTimeYearSel');
+  assert.equal(sel.value, 'all');
+  assert.equal(sel.innerHTML, '<option value="all">All Years</option><option value="2026">2026</option><option value="2025">2025</option>');
+  assert.equal(getEl('#dInAllLbl').textContent, 'Received (All Time)');
+  assert.equal(getEl('#dOutAllLbl').textContent, 'Paid Out (All Time)');
+  assert.equal(getEl('#dPrAllLbl').textContent, 'Profit / Loss (All Time - MIX)');
   assert.equal(getEl('#dInAll').textContent, '₹22,000');
   assert.equal(getEl('#dOutAll').textContent, '₹16,000');
   assert.equal(getEl('#dPrAll').textContent, '₹6,000');
   assert.equal(getEl('#dPrAll').className, 'val pos');
 
-  const body = getEl('#allTimeYearTable tbody').innerHTML;
-  assert.ok(body.indexOf('<b>2026</b>') < body.indexOf('<b>2025</b>'), '2026 should appear before 2025');
-  assert.match(body, /right money neg">₹-4,000/);
-  assert.match(body, /right money pos">₹10,000/);
+  // Switch dropdown to 2026 (negative profit)
+  sel.value = '2026';
+  vm.runInContext('renderAllTimeYearCard()', ctx);
+  assert.equal(sel.value, '2026');
+  assert.equal(getEl('#dInAllLbl').textContent, 'Received (2026)');
+  assert.equal(getEl('#dOutAllLbl').textContent, 'Paid Out (2026)');
+  assert.equal(getEl('#dPrAllLbl').textContent, 'Profit / Loss (2026 - MIX)');
+  assert.equal(getEl('#dInAll').textContent, '₹10,000');
+  assert.equal(getEl('#dOutAll').textContent, '₹14,000');
+  assert.equal(getEl('#dPrAll').textContent, '₹-4,000');
+  assert.equal(getEl('#dPrAll').className, 'val neg');
 
-  const foot = getEl('#allTimeYearTable tfoot').innerHTML;
-  assert.match(foot, /All Years Total/);
-  assert.match(foot, /₹22,000/);
-  assert.match(foot, /₹16,000/);
-  assert.match(foot, /₹6,000/);
+  // Re-render preserves selected year if still present
+  vm.runInContext('renderDash()', ctx);
+  assert.equal(sel.value, '2026');
+  assert.equal(getEl('#dPrAll').textContent, '₹-4,000');
+
+  // If selected year no longer exists, falls back cleanly to All Years
+  sel.value = '2020';
+  vm.runInContext('renderAllTimeYearCard()', ctx);
+  assert.equal(sel.value, 'all');
+  assert.equal(getEl('#dInAllLbl').textContent, 'Received (All Time)');
+  assert.equal(getEl('#dPrAll').textContent, '₹6,000');
 });
 
 test('renderDash handles empty books gracefully', () => {
   const { ctx, getEl } = makeContext({});
   vm.runInContext('renderDash()', ctx);
+  assert.equal(getEl('#allTimeYearSel').value, 'all');
+  assert.equal(getEl('#allTimeYearSel').innerHTML, '<option value="all">All Years</option>');
   assert.equal(getEl('#dInAll').textContent, '₹0');
   assert.equal(getEl('#dOutAll').textContent, '₹0');
   assert.equal(getEl('#dPrAll').textContent, '₹0');
-  assert.match(getEl('#allTimeYearTable tbody').innerHTML, /No money entries yet\./);
-  assert.equal(getEl('#allTimeYearTable tfoot').innerHTML, '');
+  assert.equal(getEl('#dInAllLbl').textContent, 'Received (All Time)');
+});
+
+test('Dashboard Each partner share stat box is hidden in index.html', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<div class="stat" hidden><div class="lbl">Each partner share<\/div><div class="val" id="dSh">₹0<\/div><\/div>/);
 });

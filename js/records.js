@@ -197,6 +197,30 @@ function allTimeByYear(){
   }),{inn:0,out:0,exp:0,paidOut:0,profit:0});
   return {years,totals};
 }
+function renderAllTimeYearCard(cached){
+  const {years:allYears,totals:allTotals}=cached||allTimeByYear();
+  const sel=document.getElementById('allTimeYearSel');
+  let choice='all';
+  if(sel){
+    const prev=sel.value||'all';
+    const validYears=allYears.map(y=>y.year);
+    choice=(prev!=='all'&&validYears.includes(prev))?prev:'all';
+    const opts=['<option value="all">All Years</option>']
+      .concat(allYears.map(y=>`<option value="${esc(y.year)}">${esc(y.year)}</option>`));
+    sel.innerHTML=opts.join('');
+    sel.value=choice;
+  }
+  const picked=choice==='all'
+    ?allTotals
+    :(allYears.find(y=>y.year===choice)||{year:choice,inn:0,out:0,exp:0,paidOut:0,profit:0});
+  const scopeLbl=choice==='all'?'All Time':choice;
+  const elInAllLbl=document.getElementById('dInAllLbl');if(elInAllLbl)elInAllLbl.textContent=`Received (${scopeLbl})`;
+  const elOutAllLbl=document.getElementById('dOutAllLbl');if(elOutAllLbl)elOutAllLbl.textContent=`Paid Out (${scopeLbl})`;
+  const elPrAllLbl=document.getElementById('dPrAllLbl');if(elPrAllLbl)elPrAllLbl.textContent=`Profit / Loss (${scopeLbl} - MIX)`;
+  const elInAll=document.getElementById('dInAll');if(elInAll)elInAll.textContent=fmt(picked.inn);
+  const elOutAll=document.getElementById('dOutAll');if(elOutAll)elOutAll.textContent=fmt(picked.paidOut);
+  const elPrAll=document.getElementById('dPrAll');if(elPrAll){elPrAll.textContent=fmt(picked.profit);elPrAll.className='val '+(picked.profit>=0?'pos':'neg');}
+}
 function renderDash(){
   const ym=todayStr().slice(0,7);
   const {inn,out,exp,profit}=plForMonth(ym);
@@ -205,24 +229,9 @@ function renderDash(){
   document.getElementById('dIn').textContent=fmt(inn);
   document.getElementById('dOut').textContent=fmt(out+exp);
   const pr=document.getElementById('dPr');pr.textContent=fmt(profit);pr.className='val '+(profit>=0?'pos':'neg');
-  const sh=document.getElementById('dSh');sh.textContent=fmt(profit/2);sh.className='val '+(profit>=0?'pos':'neg');
-  // All Time Total — calendar year-wise MIX (both partners together, not 50-50 separated) — App only, no Sheet change
-  const {years:allYears,totals:allTotals}=allTimeByYear();
-  const elInAll=document.getElementById('dInAll');if(elInAll)elInAll.textContent=fmt(allTotals.inn);
-  const elOutAll=document.getElementById('dOutAll');if(elOutAll)elOutAll.textContent=fmt(allTotals.paidOut);
-  const elPrAll=document.getElementById('dPrAll');if(elPrAll){elPrAll.textContent=fmt(allTotals.profit);elPrAll.className='val '+(allTotals.profit>=0?'pos':'neg');}
-  const yrTb=document.querySelector('#allTimeYearTable tbody');
-  if(yrTb){
-    yrTb.innerHTML=allYears.length
-      ?allYears.map(y=>`<tr><td><b>${esc(y.year)}</b></td><td class="right money pos">${fmt(y.inn)}</td><td class="right money neg">${fmt(y.paidOut)}</td><td class="right money ${y.profit>=0?'pos':'neg'}">${fmt(y.profit)}</td></tr>`).join('')
-      :'<tr><td colspan="4" style="color:var(--muted);">No money entries yet.</td></tr>';
-  }
-  const yrFoot=document.querySelector('#allTimeYearTable tfoot');
-  if(yrFoot){
-    yrFoot.innerHTML=allYears.length
-      ?`<tr><td><b>All Years Total</b></td><td class="right money pos"><b>${fmt(allTotals.inn)}</b></td><td class="right money neg"><b>${fmt(allTotals.paidOut)}</b></td><td class="right money ${allTotals.profit>=0?'pos':'neg'}"><b>${fmt(allTotals.profit)}</b></td></tr>`
-      :'';
-  }
+  const sh=document.getElementById('dSh');if(sh){sh.textContent=fmt(profit/2);sh.className='val '+(profit>=0?'pos':'neg');}
+  // All Time Total — calendar year-wise dropdown MIX (both partners together, not 50-50 separated) — App only, no Sheet change
+  renderAllTimeYearCard();
   const rows=[];
   DB.receipts.forEach(r=>rows.push({d:r.date||r.savedAt,type:'<span class="badge green">IN</span>',det:'Client: '+esc(r.client||'—')+(r.empName?' ('+esc(r.empName)+')':''),amt:r.amount,cls:'pos'}));
   DB.payments.forEach(r=>rows.push({d:r.date||r.savedAt,type:'<span class="badge red">OUT</span>',det:'Paid '+esc(r.empName||'—')+(r.payType?' • '+esc(r.payType):''),amt:r.amount,cls:'neg'}));
