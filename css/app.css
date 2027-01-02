@@ -340,7 +340,11 @@
   }
   td{padding:10px 12px; border-top:1px solid var(--line);}
   tr:hover td{background:var(--brand-soft);}
-  #allTimeYearTable tfoot td{background:var(--soft); border-top:2px solid var(--line); font-weight:700;}
+  .stat[hidden]{display:none!important;}
+  .allTimeHead{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px;}
+  .allTimePicker{display:flex; align-items:center; gap:8px; flex-shrink:0;}
+  .allTimePicker label{font-size:.78rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
+  .allTimePicker select{width:auto; min-width:128px; padding:7px 12px; font-weight:650;}
   .del{border-radius:8px; padding:3px 6px; transition:background .15s ease;}
   .del:hover{background:#fee2e2;}
   /* ---------- result cards ---------- */
