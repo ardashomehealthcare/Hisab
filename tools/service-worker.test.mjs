@@ -81,7 +81,7 @@ test('a phone holding the previous release shell picks up the new page and scrip
   assert.equal(text,'cached:'+new URL('index.html',scope).href,'the new page is served, not the old cached copy');
   /* A page that is still asking for the old tag still gets the new file by path. */
   const stale=await t.event('fetch',{request:new Request(scope+'js/records.js?v=20261128-4')});
-  assert.equal(await stale.text(),'cached:'+new URL('js/records.js?v=20261228-1',scope).href,
+  assert.equal(await stale.text(),'cached:'+new URL('js/records.js?v=20270102-1',scope).href,
     'a page still asking for the old tag is answered from the new shell, never from network-only');
 });
 

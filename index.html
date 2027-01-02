@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/app.css?v=20261228-1">
+<link rel="stylesheet" href="css/app.css?v=20270102-1">
 <script>/* paint the saved theme before the first frame (no white flash in dark mode) */
 try{var _t=localStorage.getItem('hisabTheme_v1');
   if(!_t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)_t='dark';
@@ -94,13 +94,18 @@ window.addEventListener('appinstalled',function(){window._hisabInstallPrompt=nul
     <div class="stat"><div class="lbl">Each partner share</div><div class="val" id="dSh">₹0</div></div>
   </div>
   <div class="card" style="margin-top:14px;">
-    <h2>All Time Total — Both Partners Together <span class="badge green">MIX</span></h2>
-    <div class="hint">Combined total of all months together — not divided per partner. No Sheet change, App only.</div>
+    <h2>All Time Total — Year-Wise (MIX) <span class="badge green">MIX</span></h2>
+    <div class="hint">Combined total grouped by calendar year (Jan–Dec) — both partners together, not divided per partner. No Sheet change, App only.</div>
     <div class="statRow">
       <div class="stat"><div class="lbl">Received (All Time)</div><div class="val pos" id="dInAll">₹0</div></div>
       <div class="stat"><div class="lbl">Paid Out (All Time)</div><div class="val neg" id="dOutAll">₹0</div></div>
       <div class="stat"><div class="lbl">Profit / Loss (All Time - MIX)</div><div class="val" id="dPrAll">₹0</div></div>
     </div>
+    <div class="tableWrap"><table id="allTimeYearTable">
+      <thead><tr><th>Year</th><th class="right">Received</th><th class="right">Paid Out</th><th class="right">Profit / Loss (MIX)</th></tr></thead>
+      <tbody></tbody>
+      <tfoot></tfoot>
+    </table></div>
   </div>
   <div class="card">
     <h2>Recent entries</h2>
@@ -623,14 +628,14 @@ window.addEventListener('appinstalled',function(){window._hisabInstallPrompt=nul
 <script src="https://apis.google.com/js/api.js" async defer onerror="window._apiFailed=true"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer onerror="window._h2cFailed=true"></script>
 <script src="config.js?v=6"></script>
-<script src="js/storage.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/core.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/sheets.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/employees.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/money.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/salary.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/billing.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/records.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
-<script src="js/init.js?v=20261228-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/storage.js?v=20270102-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/core.js?v=20270102-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/sheets.js?v=20270102-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/employees.js?v=20270102-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/money.js?v=20270102-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/salary.js?v=20270102-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/billing.js?v=20270102-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/records.js?v=20270102-1" onerror="window.hisabScriptFailed(this.src)"></script>
+<script src="js/init.js?v=20270102-1" onerror="window.hisabScriptFailed(this.src)"></script>
 </body>
 </html>
